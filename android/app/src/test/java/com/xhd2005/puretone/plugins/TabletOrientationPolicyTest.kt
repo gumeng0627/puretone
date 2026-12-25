@@ -54,8 +54,8 @@ class TabletOrientationPolicyTest {
                 smallestScreenWidthDp = 390,
             ),
         )
-        // Phone exiting landscape studio -> forces portrait -> will rotate
-        assertTrue(
+        // Phone exiting landscape studio now returns FULL_USER -> keeps physical landscape, no forced rotation
+        assertFalse(
             TabletOrientationPolicy.willRotationChange(
                 currentIsLandscape = true,
                 targetLandscape = false,
