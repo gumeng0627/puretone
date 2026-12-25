@@ -105,17 +105,22 @@ const detectedFormFactor = computed({
     ui.detectedFormFactor = v;
   },
 });
+// Viewport metrics drive the shell choice (landscape phone -> desktop shell), so they
+// must be declared before activeShellMode evaluates.
+const viewportWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 412);
+const viewportHeight = ref(typeof window !== 'undefined' ? window.innerHeight : 915);
+
 const activeShellMode = computed(() =>
   resolveActiveShellMode({
     override: settings.uiFormFactorMode,
     detected: detectedFormFactor.value,
+    viewportWidth: viewportWidth.value,
+    viewportHeight: viewportHeight.value,
   }),
 );
 const desktopMode = computed(() => activeShellMode.value === 'desktop');
 const tvMode = computed(() => activeShellMode.value === 'tv');
 const carMode = computed(() => activeShellMode.value === 'car');
-const viewportWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 412);
-const viewportHeight = ref(typeof window !== 'undefined' ? window.innerHeight : 915);
 function syncViewportMetrics() {
   if (typeof window === 'undefined') return;
   viewportWidth.value = window.innerWidth;

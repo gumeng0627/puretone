@@ -33,14 +33,18 @@ import { useOpticalGlassLens } from '@/composables/useOpticalGlassLens';
 const route = useRoute();
 const router = useRouter();
 const ui = useUiStore();
-// Narrow-landscape compact sidebar: between the md (768px) breakpoint and the
-// 1020px tier where the desktop shell would collapse its sidebar, phones get an
-// icon-only rail instead of a 240px-wide column that would squeeze the stage.
+// Landscape phones get a compact icon rail instead of the full 240px sidebar.
+// Driving this off viewport *height* (not width) matters: a 2400x1080 phone at
+// 320dpi reports ~1200x540 CSS px, which sits above any "narrow width" cutoff
+// while still being a short strip where a 240px column eats a quarter of the UI.
 const compactSidebar = computed(() => {
   if (typeof window === 'undefined') return false;
   const w = window.innerWidth;
   const h = window.innerHeight;
-  return w >= 768 && w < 1020 && w > h;
+  if (w < 768) return false;
+  if (w <= h) return false;
+  // landscape phone: short strip (<= 560px tall) or clearly phone-ish width
+  return h <= 560 || w < 1020;
 });
 const player = usePlayerStore();
 const settings = useSettingsStore();

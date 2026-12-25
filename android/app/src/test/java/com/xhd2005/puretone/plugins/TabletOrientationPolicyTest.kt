@@ -9,37 +9,37 @@ import org.junit.Test
 class TabletOrientationPolicyTest {
 
     @Test
-    fun compactPhonesFollowSystemAutoRotateIntoLandscape() {
+    fun compactPhonesAreLandscapeFirst() {
         assertFalse(TabletOrientationPolicy.isTabletOrUnfolded(360))
         assertFalse(TabletOrientationPolicy.isTabletOrUnfolded(411))
         assertFalse(TabletOrientationPolicy.isTabletOrUnfolded(599))
 
         assertEquals(
-            ActivityInfo.SCREEN_ORIENTATION_FULL_USER,
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE,
             TabletOrientationPolicy.defaultOrientationFor(390),
         )
         assertEquals(
-            ActivityInfo.SCREEN_ORIENTATION_FULL_USER,
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE,
             TabletOrientationPolicy.exitLandscapeStageOrientationFor(412),
         )
     }
 
     @Test
-    fun tabletsAndUnfoldedFoldablesUnlockFreeUserRotation() {
+    fun tabletsAndUnfoldedFoldablesAreLandscapeFirst() {
         assertTrue(TabletOrientationPolicy.isTabletOrUnfolded(600))
         assertTrue(TabletOrientationPolicy.isTabletOrUnfolded(720))
         assertTrue(TabletOrientationPolicy.isTabletOrUnfolded(840))
 
         assertEquals(
-            ActivityInfo.SCREEN_ORIENTATION_FULL_USER,
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE,
             TabletOrientationPolicy.defaultOrientationFor(600),
         )
         assertEquals(
-            ActivityInfo.SCREEN_ORIENTATION_FULL_USER,
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE,
             TabletOrientationPolicy.defaultOrientationFor(840),
         )
         assertEquals(
-            ActivityInfo.SCREEN_ORIENTATION_FULL_USER,
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE,
             TabletOrientationPolicy.exitLandscapeStageOrientationFor(840),
         )
     }

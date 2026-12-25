@@ -269,9 +269,9 @@ describe('v2.5.3 Native Portrait Lock, Anti-Flicker & UI Unification Gates', () 
     expect(mainAct).toContain('TabletOrientationPolicy.defaultOrientationFor');
 
     const policyKt = readRel('android/app/src/main/java/com/xhd2005/puretone/plugins/TabletOrientationPolicy.kt');
-    // Phones now follow the system auto-rotate setting through FULL_USER so landscape
-    // gets the wide sidebar shell; PORTRAIT lock is no longer returned for compact phones.
-    expect(policyKt).toContain('SCREEN_ORIENTATION_FULL_USER');
+    // Landscape-first on every form factor: phones are held in SENSOR_LANDSCAPE so the
+    // wide desktop-style shell is always visible; PORTRAIT lock is gone entirely.
+    expect(policyKt).toContain('SCREEN_ORIENTATION_SENSOR_LANDSCAPE');
     expect(policyKt).not.toContain('SCREEN_ORIENTATION_PORTRAIT');
 
     const sysPlugin = readRel('android/app/src/main/java/com/xhd2005/puretone/plugins/EchoSystemPlugin.kt');

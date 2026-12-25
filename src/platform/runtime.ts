@@ -15,6 +15,9 @@ export function resolveActiveShellMode(options: {
   detected?: DeviceFormFactor;
   search?: string;
   isDesktop?: boolean;
+  /** Landscape phone viewport (CSS px). When set, a short landscape strip opts into the desktop shell. */
+  viewportWidth?: number;
+  viewportHeight?: number;
 }): ActiveShellMode {
   const isDt = typeof options.isDesktop === 'boolean' ? options.isDesktop : isDesktopRuntime();
   if (isDt) return 'desktop';
@@ -42,6 +45,22 @@ export function resolveActiveShellMode(options: {
   if (override !== 'auto') return override;
   if (options.detected === 'tv') return 'tv';
   if (options.detected === 'car') return 'car';
+
+  // Landscape handset: a short, wide viewport has room for the desktop-style
+  // shell (grouped sidebar + card grid + player dock). Phones report ~1200x540
+  // CSS px at 320dpi, so gate on the *height* of the strip, not the width.
+  // Portrait stays in the mobile shell; tablets keep the regular tablet layout.
+  if (
+    options.detected === 'phone' &&
+    typeof options.viewportWidth === 'number' &&
+    typeof options.viewportHeight === 'number' &&
+    options.viewportWidth >= 768 &&
+    options.viewportWidth > options.viewportHeight &&
+    options.viewportHeight <= 560
+  ) {
+    return 'desktop';
+  }
+
   return 'mobile';
 }
 

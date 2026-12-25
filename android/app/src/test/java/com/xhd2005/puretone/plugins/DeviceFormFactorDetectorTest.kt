@@ -112,7 +112,7 @@ class DeviceFormFactorDetectorTest {
         val phone = DeviceFormFactorDetector.detectFromSignals(baseSignals())
         assertEquals(DeviceFormFactorDetector.FORM_PHONE, phone.formFactor)
         assertEquals(
-            ActivityInfo.SCREEN_ORIENTATION_FULL_USER,
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE,
             TabletOrientationPolicy.defaultOrientationFor(411, phone.formFactor),
         )
     }

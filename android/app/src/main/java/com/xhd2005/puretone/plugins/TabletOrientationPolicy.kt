@@ -3,12 +3,14 @@ package com.xhd2005.puretone.plugins
 import android.content.pm.ActivityInfo
 
 /**
- * Adaptive screen orientation policy for phones vs. Android tablets & unfolded foldables.
- * - Compact phones (smallestScreenWidthDp < 600dp) follow the system auto-rotate setting through
- *   SCREEN_ORIENTATION_FULL_USER, so users can rotate into landscape and get the wide shell
- *   (same desktop-style sidebar layout as on tablets / desktop builds) whenever they turn the phone.
- * - Tablets & unfolded foldables (smallestScreenWidthDp >= 600dp) use SCREEN_ORIENTATION_FULL_USER
- *   so users can freely rotate between landscape and portrait respecting their system auto-rotate setting.
+ * Landscape-first screen orientation policy for every Android form factor.
+ * - Phones, tablets and unfolded foldables are held in landscape through
+ *   SCREEN_ORIENTATION_SENSOR_LANDSCAPE, so the wide desktop-style shell (grouped sidebar,
+ *   card grid, player dock) is always what the user sees.
+ * - TV keeps sensor-landscape, car head units keep FULL_USER (they are dash-mounted and may
+ *   report either orientation).
+ * - The former portrait-locked phone behaviour is gone; entering Landscape Studio is a no-op
+ *   because the app is already landscape.
  */
 object TabletOrientationPolicy {
     const val TABLET_MIN_SMALLEST_WIDTH_DP = 600
@@ -25,13 +27,16 @@ object TabletOrientationPolicy {
 
     @JvmStatic
     fun defaultOrientationFor(smallestScreenWidthDp: Int, formFactor: String?): Int {
+        // MELUNE now runs landscape-first on every form factor: phones included.
+        // Phones previously followed the system auto-rotate setting, which left them
+        // in the tall single-column layout that never matched the desktop shell.
         if (formFactor == DeviceFormFactorDetector.FORM_TV) {
             return ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         }
         if (formFactor == DeviceFormFactorDetector.FORM_CAR) {
             return ActivityInfo.SCREEN_ORIENTATION_FULL_USER
         }
-        return ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+        return ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
     }
 
     @JvmStatic
@@ -52,8 +57,8 @@ object TabletOrientationPolicy {
         return if (targetLandscape) {
             !currentIsLandscape
         } else {
-            // Exiting landscape stage now returns to FULL_USER on every form factor, so a phone that is
-            // already physically landscape keeps its orientation instead of being snapped back to portrait.
+            // The app is landscape-first now: leaving the landscape stage re-applies
+            // SENSOR_LANDSCAPE, so nothing ever rotates back to portrait.
             false
         }
     }
