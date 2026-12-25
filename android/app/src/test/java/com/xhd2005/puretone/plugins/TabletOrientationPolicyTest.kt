@@ -9,17 +9,17 @@ import org.junit.Test
 class TabletOrientationPolicyTest {
 
     @Test
-    fun compactPhonesStayPortraitLockedByDefault() {
+    fun compactPhonesFollowSystemAutoRotateIntoLandscape() {
         assertFalse(TabletOrientationPolicy.isTabletOrUnfolded(360))
         assertFalse(TabletOrientationPolicy.isTabletOrUnfolded(411))
         assertFalse(TabletOrientationPolicy.isTabletOrUnfolded(599))
 
         assertEquals(
-            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,
+            ActivityInfo.SCREEN_ORIENTATION_FULL_USER,
             TabletOrientationPolicy.defaultOrientationFor(390),
         )
         assertEquals(
-            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,
+            ActivityInfo.SCREEN_ORIENTATION_FULL_USER,
             TabletOrientationPolicy.exitLandscapeStageOrientationFor(412),
         )
     }

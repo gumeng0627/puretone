@@ -4,8 +4,9 @@ import android.content.pm.ActivityInfo
 
 /**
  * Adaptive screen orientation policy for phones vs. Android tablets & unfolded foldables.
- * - Compact phones (smallestScreenWidthDp < 600dp) stay portrait-locked by default to prevent
- *   accidental rotation during one-handed listening (except when explicitly entering Landscape Studio).
+ * - Compact phones (smallestScreenWidthDp < 600dp) follow the system auto-rotate setting through
+ *   SCREEN_ORIENTATION_FULL_USER, so users can rotate into landscape and get the wide shell
+ *   (same desktop-style sidebar layout as on tablets / desktop builds) whenever they turn the phone.
  * - Tablets & unfolded foldables (smallestScreenWidthDp >= 600dp) use SCREEN_ORIENTATION_FULL_USER
  *   so users can freely rotate between landscape and portrait respecting their system auto-rotate setting.
  */
@@ -30,17 +31,17 @@ object TabletOrientationPolicy {
         if (formFactor == DeviceFormFactorDetector.FORM_CAR) {
             return ActivityInfo.SCREEN_ORIENTATION_FULL_USER
         }
-        return if (isTabletOrUnfolded(smallestScreenWidthDp)) {
-            ActivityInfo.SCREEN_ORIENTATION_FULL_USER
-        } else {
-            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        }
+        return ActivityInfo.SCREEN_ORIENTATION_FULL_USER
     }
 
     @JvmStatic
     fun exitLandscapeStageOrientationFor(smallestScreenWidthDp: Int): Int {
         return defaultOrientationFor(smallestScreenWidthDp)
     }
+
+    /** True when the device should be allowed to rotate into landscape freely. */
+    @JvmStatic
+    fun allowsLandscapeRotation(smallestScreenWidthDp: Int): Boolean = true
 
     @JvmStatic
     fun willRotationChange(
@@ -51,7 +52,9 @@ object TabletOrientationPolicy {
         return if (targetLandscape) {
             !currentIsLandscape
         } else {
-            currentIsLandscape && !isTabletOrUnfolded(smallestScreenWidthDp)
+            // Exiting landscape stage now returns to FULL_USER on every form factor, so a phone that is
+            // already physically landscape keeps its orientation instead of being snapped back to portrait.
+            false
         }
     }
 }
