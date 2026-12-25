@@ -33,6 +33,15 @@ import { useOpticalGlassLens } from '@/composables/useOpticalGlassLens';
 const route = useRoute();
 const router = useRouter();
 const ui = useUiStore();
+// Narrow-landscape compact sidebar: between the md (768px) breakpoint and the
+// 1020px tier where the desktop shell would collapse its sidebar, phones get an
+// icon-only rail instead of a 240px-wide column that would squeeze the stage.
+const compactSidebar = computed(() => {
+  if (typeof window === 'undefined') return false;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  return w >= 768 && w < 1020 && w > h;
+});
 const player = usePlayerStore();
 const settings = useSettingsStore();
 const accounts = useAccountsStore();
@@ -217,11 +226,11 @@ function openAccountSection(section: 'plugins' | 'settings') {
   <div class="shell-stage">
     <div class="shell-root">
       <!-- Tablet / Landscape iPadOS-style Liquid Glass Sidebar (>= 768px) -->
-      <aside class="tablet-sidebar am-glass hidden md:flex flex-col" data-tablet-sidebar>
+      <aside class="tablet-sidebar am-glass hidden md:flex flex-col" :class="{ 'is-compact': compactSidebar }" data-tablet-sidebar>
         <div class="pt-[calc(var(--safe-top)+18px)] px-4 pb-4 flex items-center justify-between">
           <div class="flex items-center gap-2.5 min-w-0">
             <PureToneMark :size="30" />
-            <span class="text-[19px] font-bold tracking-tight text-[var(--text-primary)] truncate">{{ t('app.name') }}</span>
+            <span class="text-[19px] font-bold tracking-tight text-[var(--text-primary)] truncate brand-ttx">{{ t('app.name') }}</span>
           </div>
           <AvatarButton />
         </div>
@@ -240,11 +249,11 @@ function openAccountSection(section: 'plugins' | 'settings') {
             @click="goTab(tab.path)"
           >
             <Icon :icon="tab.icon" class="w-5 h-5 shrink-0" />
-            <span class="truncate">{{ tab.label }}</span>
+            <span class="truncate ttx">{{ tab.label }}</span>
           </button>
 
           <div class="pt-4 pb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-            {{ t('home.quickAccess') }}
+            <span class="sec-ttx">{{ t('home.quickAccess') }}</span>
           </div>
 
           <button
@@ -261,7 +270,7 @@ function openAccountSection(section: 'plugins' | 'settings') {
             @click="goTab(item.path)"
           >
             <Icon :icon="item.icon" class="w-4.5 h-4.5 shrink-0" />
-            <span class="truncate">{{ item.label }}</span>
+            <span class="truncate ttx">{{ item.label }}</span>
           </button>
 
           <button
@@ -276,13 +285,13 @@ function openAccountSection(section: 'plugins' | 'settings') {
             @click="openTabletLocalMusic"
           >
             <Icon :icon="iconFolder" class="w-4.5 h-4.5 shrink-0" />
-            <span class="truncate">本地音乐</span>
+            <span class="truncate ttx">本地音乐</span>
           </button>
 
           <!-- Tablet iPadOS Direct Playlists Rail -->
           <template v-if="accounts.isLoggedIn && tabletSidebarPlaylists.length">
             <div class="pt-4 pb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-              我的歌单
+              <span class="sec-ttx">我的歌单</span>
             </div>
             <button
               v-for="pl in tabletSidebarPlaylists"
@@ -304,7 +313,7 @@ function openAccountSection(section: 'plugins' | 'settings') {
                   :alt="pl.name"
                 />
               </span>
-              <span class="truncate flex-1">{{ pl.name }}</span>
+              <span class="truncate flex-1 ttx">{{ pl.name }}</span>
             </button>
           </template>
         </nav>
@@ -316,7 +325,7 @@ function openAccountSection(section: 'plugins' | 'settings') {
             @click="openAccountSection('plugins')"
           >
             <Icon :icon="iconPuzzle" class="w-4.5 h-4.5 shrink-0" />
-            <span class="truncate">{{ t('profile.tab.plugins') }}</span>
+            <span class="truncate ttx">{{ t('profile.tab.plugins') }}</span>
           </button>
           <button
             type="button"
@@ -324,7 +333,7 @@ function openAccountSection(section: 'plugins' | 'settings') {
             @click="openAccountSection('settings')"
           >
             <Icon :icon="iconSettings" class="w-4.5 h-4.5 shrink-0" />
-            <span class="truncate">{{ t('profile.tab.settings') }}</span>
+            <span class="truncate ttx">{{ t('profile.tab.settings') }}</span>
           </button>
         </div>
       </aside>
@@ -428,6 +437,60 @@ function openAccountSection(section: 'plugins' | 'settings') {
   height: 100%;
   flex-shrink: 0;
   border-right: 0.5px solid var(--hairline);
+}
+
+/* Narrow-landscape phones (768–1020px): collapse the sidebar to an icon rail so the
+   stage keeps breathing room instead of being squeezed by a 240px column. Mirrors the
+   Windows shell's compact tier (<1020px auto-collapses its sidebar). */
+.tablet-sidebar.is-compact {
+  width: calc(64px + var(--safe-left));
+  align-items: center;
+}
+
+.tablet-sidebar.is-compact .brand-ttx,
+.tablet-sidebar.is-compact .sec-ttx,
+.tablet-sidebar.is-compact .ttx {
+  display: none;
+}
+
+.tablet-sidebar.is-compact nav,
+.tablet-sidebar.is-compact nav > div:first-child {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.tablet-sidebar.is-compact nav > button,
+.tablet-sidebar.is-compact div > button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+  gap: 0;
+  border-radius: 14px;
+}
+
+.tablet-sidebar.is-compact nav > div:first-child .flex,
+.tablet-sidebar.is-compact > div:first-child > div {
+  justify-content: center;
+}
+
+.tablet-sidebar.is-compact .w-6.5.h-6.5 {
+  width: 28px;
+  height: 28px;
+}
+
+.tablet-sidebar.is-compact nav,
+.tablet-sidebar.is-compact > div:first-child,
+.tablet-sidebar.is-compact > div:last-child {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tablet-sidebar.is-compact > div:last-child {
+  padding-left: 6px;
+  padding-right: 6px;
 }
 
 .bottom-veil {
